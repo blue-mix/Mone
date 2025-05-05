@@ -35,7 +35,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -44,7 +43,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.money.components.navigation.Routes
-import com.example.money.data.repository.SmsExpenseRepository
 import com.example.money.pages.Add
 import com.example.money.pages.AnalyticsPage
 import com.example.money.pages.Categories
@@ -55,14 +53,8 @@ import com.example.money.pages.Settings
 import com.example.money.pages.dashboard.DashboardScreen
 import com.example.money.pages.spending.SpendingBreakdownScreen
 import com.example.money.ui.theme.MoneyTheme
-import com.example.money.viewmodels.AddViewModel
-import com.example.money.viewmodels.AnalyticsViewModel
-import com.example.money.viewmodels.CurrencyViewModel
-import com.example.money.viewmodels.DashboardViewModel
-import com.example.money.viewmodels.ExpensesViewModel
-import com.example.money.viewmodels.KeywordMappingViewModel
 import com.example.money.viewmodels.OnboardingViewModel
-import com.example.money.viewmodels.SpendingViewModel
+import org.koin.androidx.compose.getViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -73,12 +65,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val navController = rememberNavController()
             val backStackEntry by navController.currentBackStackEntryAsState()
-
-            val onboardingViewModel = OnboardingViewModel(application)
-            val currencyViewModel = CurrencyViewModel(application)
-            val expensesViewModel =
-                remember { ExpensesViewModel(SmsExpenseRepository(application), application) }
-
+            val onboardingViewModel: OnboardingViewModel = getViewModel()
             val isFirstLaunch by onboardingViewModel.isFirstLaunch.collectAsState()
             val startDestination =
                 if (isFirstLaunch) Routes.Onboarding.route else Routes.Dashboard.route
@@ -150,7 +137,6 @@ class MainActivity : ComponentActivity() {
                     Routes.Settings.route
                 )
             )
-
             MoneyTheme {
                 Scaffold(
                     floatingActionButton = {
@@ -209,24 +195,19 @@ class MainActivity : ComponentActivity() {
 
                     ) {
                         composable(Routes.Onboarding.route) {
-                            OnBoardingScreen(
-                                navController,
-                                onboardingViewModel,
-                                currencyViewModel,
-                                expensesViewModel
-                            )
+                            OnBoardingScreen(navController)
                         }
                         composable(Routes.Dashboard.route) {
-                            DashboardScreen(navController, DashboardViewModel(expensesViewModel))
+                            DashboardScreen(navController)
                         }
                         composable(Routes.Expenses.route) {
-                            Expenses(navController, expensesViewModel)
+                            Expenses(navController)
                         }
                         composable(Routes.Add.route) {
-                            Add(navController, AddViewModel())
+                            Add(navController)
                         }
                         composable(Routes.Analytics.route) {
-                            AnalyticsPage(navController, expensesViewModel, AnalyticsViewModel())
+                            AnalyticsPage(navController)
                         }
                         composable(Routes.Settings.route) {
                             Settings(navController)
@@ -235,13 +216,10 @@ class MainActivity : ComponentActivity() {
                             Categories(navController)
                         }
                         composable(Routes.Keywords.route) {
-                            KeywordMappingEditor(navController, KeywordMappingViewModel())
+                            KeywordMappingEditor(navController)
                         }
                         composable(Routes.Spending.route) {
-                            SpendingBreakdownScreen(
-                                navController,
-                                SpendingViewModel(expensesViewModel)
-                            )
+                            SpendingBreakdownScreen(navController)
                         }
                     }
                 }

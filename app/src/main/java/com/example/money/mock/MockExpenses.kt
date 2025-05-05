@@ -46,24 +46,10 @@ fun getRandomNote(): String {
     return notes.random()
 }
 
-// Generating mock expenses
-//val mockExpenses: List<Expense> = List(30) {
-//    Expense.create(
-//        amount = Random.nextDouble(1.0, 1000.0),
-//        date = LocalDateTime.now().minus(
-//            Random.nextLong(300, 345600), // Subtracting random seconds
-//            ChronoUnit.SECONDS
-//        ),
-//        recurrence = getRandomRecurrence(),
-//        note = getRandomNote(),
-//        category = mockCategories.random()
-//    )
-//}
-
-
 // Function to parse SMS
 fun parseSbiUpiSms(sms: String): Map<String, String> {
-    val regex = """A/C (\w+) debited by ([\d.]+) on date (\d{1,2}[A-Za-z]{3}\d{2}) trf to (\w+) Refno (\d+).""".toRegex()
+    val regex =
+        """A/C (\w+) debited by ([\d.]+) on date (\d{1,2}[A-Za-z]{3}\d{2}) trf to (\w+) Refno (\d+).""".toRegex()
     val matchResult = regex.find(sms)
 
     return if (matchResult != null) {

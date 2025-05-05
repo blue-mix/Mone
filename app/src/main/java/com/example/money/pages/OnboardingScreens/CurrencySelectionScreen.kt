@@ -1,13 +1,10 @@
 package com.example.money.pages.OnboardingScreens
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -20,16 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.money.R
 import com.example.money.utils.CurrencyPicker
 import com.example.money.utils.CurrencyPickerData
 import com.example.money.viewmodels.CurrencyViewModel
+import org.koin.androidx.compose.getViewModel
 
 @Composable
-fun CurrencySelectionPage(currencyViewModel: CurrencyViewModel = viewModel()) {
+fun CurrencySelectionPage(currencyViewModel: CurrencyViewModel = getViewModel()) {
     val context = LocalContext.current
     val currencyDialog = remember { mutableStateOf(false) }
     val currencyNames = context.resources.getStringArray(R.array.currency_names)
@@ -49,13 +45,7 @@ fun CurrencySelectionPage(currencyViewModel: CurrencyViewModel = viewModel()) {
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.bank),
-            contentDescription = null,
-            modifier = Modifier
-                .size(350.dp)
-                .background(Color.Transparent)
-        )
+
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -78,7 +68,8 @@ fun CurrencySelectionPage(currencyViewModel: CurrencyViewModel = viewModel()) {
             showBottomSheet = currencyDialog
         ) { newValue ->
             // Update UI State & Save to DataStore via ViewModel
-            selectedCurrencyName.value = currencyNames.getOrElse(currencyValues.indexOf(newValue)) { "USD" }
+            selectedCurrencyName.value =
+                currencyNames.getOrElse(currencyValues.indexOf(newValue)) { "USD" }
             currencyViewModel.saveSelectedCurrency(newValue)
         }
     }

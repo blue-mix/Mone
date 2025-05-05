@@ -1,5 +1,5 @@
 <resources>
-<string name="app_name">Money</string>
+<string name="app_name">Mone</string>
 <string name="confirm">Confirm</string>
 
 //**Main**//
@@ -84,7 +84,7 @@
 <string name="contrib_label">Contributors</string>
 
 //**Contributors**//
-<string name="contrib_name">Dimas Rian Hastedi</string>
+<string name="contrib_name">Varma</string>
 <string name="dev_role">Development</string>
 <string name="uiux_role">UI/UX Design</string>
 <string name="support_role">Support</string>

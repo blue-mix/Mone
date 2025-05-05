@@ -36,7 +36,7 @@ android {
         jvmTarget = "1.8"
     }
     composeOptions {
-        kotlinCompilerExtensionVersion ="1.5.4"
+        kotlinCompilerExtensionVersion = "1.5.4"
     }
     buildFeatures {
         compose = true
@@ -80,4 +80,8 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.lottie)
     implementation(libs.ehsannarmani.compose.charts)
+
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose)
 }

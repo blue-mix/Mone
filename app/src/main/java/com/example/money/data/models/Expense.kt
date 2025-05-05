@@ -1,7 +1,5 @@
 package com.example.money.data.models
 
-
-import com.example.money.utils.calculateDateRange
 import io.realm.kotlin.types.RealmObject
 import io.realm.kotlin.types.annotations.PrimaryKey
 import org.mongodb.kbson.ObjectId
@@ -33,6 +31,8 @@ class Expense() : RealmObject {
     var note: String = ""
     var category: Category? = null
 
+    var source: String = "manual"
+    var externalId: String? = null
 
     companion object {
         fun create(
@@ -40,7 +40,9 @@ class Expense() : RealmObject {
             recurrence: Recurrence,
             date: LocalDateTime,
             note: String,
-            category: Category
+            category: Category?,
+            source: String = "manual",
+            externalId: String? = null
         ): Expense {
             val expense = Expense()
             expense.amount = amount
@@ -48,6 +50,8 @@ class Expense() : RealmObject {
             expense.date = date
             expense.note = note
             expense.category = category
+            expense.source = source
+            expense.externalId = externalId
             return expense
         }
     }
@@ -149,7 +153,7 @@ fun List<Expense>.toCategorySpendingList(): List<CategorySpending> {
         .filter { it.category != null } // Ignore uncategorized
         .groupBy { it.category!! }
         .map { (category, expensesInCategory) ->
-            val amount = expensesInCategory.sumOf { it.amount.absoluteValue }
+            val amount = expensesInCategory.sumOf { it.amount }
             val percentage = if (totalAmount != 0.0) (amount / totalAmount).toFloat() else 0f
 
             CategorySpending(

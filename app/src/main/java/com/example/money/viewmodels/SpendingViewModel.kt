@@ -1,4 +1,3 @@
-
 package com.example.money.viewmodels
 
 import androidx.lifecycle.ViewModel
@@ -6,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.money.data.models.CategorySpending
 import com.example.money.data.models.Expense
 import com.example.money.data.models.toCategorySpendingList
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -17,7 +19,7 @@ data class SpendingUiState(
     val filteredExpenses: List<Expense> = emptyList(),
     val categories: List<CategorySpending> = emptyList(),
     val totalAmount: Double = 0.0,
-    val fromDate: LocalDate = LocalDate.now().minusDays(30), // Default to last 30 days
+    val fromDate: LocalDate = LocalDate.now().minusDays(30),
     val toDate: LocalDate = LocalDate.now(),
     val transactionFilter: TransactionFilterType = TransactionFilterType.DEBIT
 )
@@ -30,63 +32,58 @@ class SpendingViewModel(
     val uiState: StateFlow<SpendingUiState> = _uiState.asStateFlow()
 
     init {
-        // Set default date range and apply the filter
-
-        val start = LocalDate.now().minusDays(30) // Default to 30 days ago
-        val end = LocalDate.now() // Default to today
-        setDateRange(start, end) // Trigger the filter for the default range
         observeExpenses()
     }
 
     private fun observeExpenses() {
         viewModelScope.launch {
             expensesViewModel.uiState.collect { expenseState ->
-                val all = expenseState.allExpenses
-                _uiState.update {
-                    it.copy(allExpenses = all)
-                }
-                // Filter and update categories and total when new expenses are observed
-                applyDateFilter(_uiState.value.fromDate, _uiState.value.toDate)
+                val newExpenses = expenseState.allExpenses
+                _uiState.update { it.copy(allExpenses = newExpenses) }
+
+                // Apply current date and transaction filter after update
+                applyDateFilter(
+                    from = _uiState.value.fromDate,
+                    to = _uiState.value.toDate,
+                    filter = _uiState.value.transactionFilter
+                )
             }
         }
     }
 
-    private fun applyDateFilter(from: LocalDate, to: LocalDate) {
+    private fun applyDateFilter(from: LocalDate, to: LocalDate, filter: TransactionFilterType) {
         val fromDateTime = from.atStartOfDay()
-        val toDateTime = to.plusDays(1).atStartOfDay() // Include the full day for 'to' date
-        val currentFilter = _uiState.value.transactionFilter
+        val toDateTime = to.plusDays(1).atStartOfDay() // inclusive 'to' date
 
         val filtered = _uiState.value.allExpenses.filter { expense ->
             expense.date >= fromDateTime && expense.date < toDateTime
-        } .filter {
-            when (currentFilter) {
+        }.filter {
+            when (filter) {
                 TransactionFilterType.DEBIT -> it.amount < 0
                 TransactionFilterType.CREDIT -> it.amount > 0
             }
         }
 
         val categorySpending = filtered.toCategorySpendingList()
-        val totalAmount = categorySpending.sumOf { it.amount }
+        val total = categorySpending.sumOf { it.amount }
 
         _uiState.update {
             it.copy(
                 fromDate = from,
                 toDate = to,
+                transactionFilter = filter,
                 filteredExpenses = filtered,
                 categories = categorySpending,
-                totalAmount = totalAmount,
-
+                totalAmount = total
             )
         }
     }
 
-    // Function to update the date range and trigger filtering
     fun setDateRange(from: LocalDate, to: LocalDate) {
-        applyDateFilter(from, to)
-    }
-    fun setTransactionTypeFilter(filter: TransactionFilterType) {
-        _uiState.update { it.copy(transactionFilter = filter) }
-        applyDateFilter(_uiState.value.fromDate, _uiState.value.toDate)
+        applyDateFilter(from, to, _uiState.value.transactionFilter)
     }
 
+    fun setTransactionTypeFilter(filter: TransactionFilterType) {
+        applyDateFilter(_uiState.value.fromDate, _uiState.value.toDate, filter)
+    }
 }

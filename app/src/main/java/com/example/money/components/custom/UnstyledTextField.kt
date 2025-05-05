@@ -57,7 +57,8 @@ fun UnstyledTextField(
     val mergedTextStyle =
         textStyle.merge(TextStyle(color = textColor))
 
-    BasicTextField(value = value,
+    BasicTextField(
+        value = value,
         onValueChange = onValueChange,
         enabled = enabled,
         readOnly = readOnly,
@@ -93,7 +94,7 @@ fun UnstyledTextField(
                 isError = isError,
                 interactionSource = interactionSource,
                 contentPadding = PaddingValues(horizontal = 16.dp),
-                colors =TextFieldDefaults.colors(
+                colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
                     disabledContainerColor = Color.Transparent,

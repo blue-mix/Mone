@@ -1,7 +1,5 @@
 package com.example.money.components.charts
 
-import com.example.money.data.models.Recurrence
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.money.components.expenses.ExpensesByPeriod
 import com.example.money.data.models.Expense
+import com.example.money.data.models.Recurrence
 import com.example.money.utils.calculateDateRange
 import com.example.money.utils.formatDayForRange
 import java.text.DecimalFormat
@@ -62,7 +61,9 @@ fun Charts(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "${startDate.atStartOfDay().formatDayForRange()} - ${endDate.atStartOfDay().formatDayForRange()}",
+                text = "${startDate.atStartOfDay().formatDayForRange()} - ${
+                    endDate.atStartOfDay().formatDayForRange()
+                }",
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(

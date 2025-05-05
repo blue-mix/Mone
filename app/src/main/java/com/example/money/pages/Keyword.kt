@@ -62,6 +62,7 @@ import com.example.money.ui.theme.Shapes
 import com.example.money.utils.generateColorForCategory
 import com.example.money.viewmodels.KeywordMappingViewModel
 import kotlinx.coroutines.launch
+import org.koin.androidx.compose.getViewModel
 
 enum class SearchBarState {
     OPENED, CLOSED
@@ -71,7 +72,7 @@ enum class SearchBarState {
 @Composable
 fun KeywordMappingEditor(
     navController: NavController,
-    viewModel: KeywordMappingViewModel
+    viewModel: KeywordMappingViewModel = getViewModel()
 ) {
     val mappings by viewModel.mappings.collectAsState()
     val categories = viewModel.getAllCategories()
@@ -321,16 +322,16 @@ fun MappingEditSheet(
                     Text("Delete")
                 }
             }
-
             Button(onClick = {
                 if (keyword.isNotBlank() && selectedCategory.isNotBlank()) {
                     if (isNew) {
-                        viewModel.addMapping(KeywordMapping().apply {
+                        val newMapping = KeywordMapping().apply {
                             this.keyword = keyword
                             this.categoryName = selectedCategory
-                        })
+                        }
+                        viewModel.addMapping(newMapping) // addMapping includes backfill
                     } else {
-                        viewModel.updateKeyword(mapping._id, keyword)
+                        viewModel.updateKeyword(mapping._id, keyword) // update includes backfill
                         viewModel.updateCategory(mapping._id, selectedCategory)
                     }
                     onClose()
@@ -338,6 +339,8 @@ fun MappingEditSheet(
             }) {
                 Text("Save")
             }
+
+
         }
     }
 }

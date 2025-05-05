@@ -1,15 +1,14 @@
 package com.example.money.components.custom
 
 import androidx.compose.foundation.layout.padding
-import com.example.money.ui.theme.Shapes
-import com.example.money.ui.theme.Typography
-
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.money.data.models.Category
+import com.example.money.ui.theme.Shapes
+import com.example.money.ui.theme.Typography
 
 @Composable
 fun CategoryBadge(category: Category, modifier: Modifier = Modifier) {

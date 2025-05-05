@@ -9,9 +9,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.dimrnhhh.moneytopia.components.charts.rememberMarker
-import com.example.money.data.models.Expense
 import com.example.money.R
+import com.example.money.data.models.Expense
+import com.example.money.data.models.groupedByDayOfWeek
 import com.patrykandpatrick.vico.compose.axis.horizontal.rememberBottomAxis
 import com.patrykandpatrick.vico.compose.axis.vertical.rememberStartAxis
 import com.patrykandpatrick.vico.compose.chart.Chart
@@ -22,12 +22,11 @@ import com.patrykandpatrick.vico.compose.style.ProvideChartStyle
 import com.patrykandpatrick.vico.core.axis.AxisItemPlacer
 import com.patrykandpatrick.vico.core.axis.AxisPosition
 import com.patrykandpatrick.vico.core.axis.formatter.AxisValueFormatter
-import java.time.DayOfWeek
 import com.patrykandpatrick.vico.core.chart.line.LineChart.LineSpec
 import com.patrykandpatrick.vico.core.component.shape.shader.DynamicShaders
 import com.patrykandpatrick.vico.core.component.text.textComponent
 import com.patrykandpatrick.vico.core.entry.entryModelOf
-import com.example.money.data.models.groupedByDayOfWeek
+import java.time.DayOfWeek
 
 @Composable
 fun WeeklyChart(
@@ -35,13 +34,13 @@ fun WeeklyChart(
 ) {
     val groupedExpenses = expenses.groupedByDayOfWeek()
     val chartEntryModel = entryModelOf(
-        groupedExpenses[DayOfWeek.MONDAY.name]?.total?.toFloat()?: 0f,
-        groupedExpenses[DayOfWeek.TUESDAY.name]?.total?.toFloat()?: 0f,
-        groupedExpenses[DayOfWeek.WEDNESDAY.name]?.total?.toFloat()?: 0f,
-        groupedExpenses[DayOfWeek.THURSDAY.name]?.total?.toFloat()?: 0f,
-        groupedExpenses[DayOfWeek.FRIDAY.name]?.total?.toFloat()?: 0f,
-        groupedExpenses[DayOfWeek.SATURDAY.name]?.total?.toFloat()?: 0f,
-        groupedExpenses[DayOfWeek.SUNDAY.name]?.total?.toFloat()?: 0f
+        groupedExpenses[DayOfWeek.MONDAY.name]?.total?.toFloat() ?: 0f,
+        groupedExpenses[DayOfWeek.TUESDAY.name]?.total?.toFloat() ?: 0f,
+        groupedExpenses[DayOfWeek.WEDNESDAY.name]?.total?.toFloat() ?: 0f,
+        groupedExpenses[DayOfWeek.THURSDAY.name]?.total?.toFloat() ?: 0f,
+        groupedExpenses[DayOfWeek.FRIDAY.name]?.total?.toFloat() ?: 0f,
+        groupedExpenses[DayOfWeek.SATURDAY.name]?.total?.toFloat() ?: 0f,
+        groupedExpenses[DayOfWeek.SUNDAY.name]?.total?.toFloat() ?: 0f
     )
     val daysOfWeek = listOf(
         stringResource(R.string.Monday),
@@ -52,8 +51,8 @@ fun WeeklyChart(
         stringResource(R.string.Saturday),
         stringResource(R.string.Sunday),
     )
-    val bottomAxisValueFormatter = AxisValueFormatter<AxisPosition.Horizontal.Bottom> {
-            x, _ -> daysOfWeek[x.toInt() % daysOfWeek.size]
+    val bottomAxisValueFormatter = AxisValueFormatter<AxisPosition.Horizontal.Bottom> { x, _ ->
+        daysOfWeek[x.toInt() % daysOfWeek.size]
     }
     ProvideChartStyle(
         chartStyle = m3ChartStyle(),
@@ -78,14 +77,14 @@ fun WeeklyChart(
             ),
             model = chartEntryModel,
             startAxis = rememberStartAxis(
-                label = textComponent{
+                label = textComponent {
                     color = MaterialTheme.colorScheme.onBackground.toArgb()
                 },
                 itemPlacer = AxisItemPlacer.Vertical.default(maxItemCount = 5)
             ),
             bottomAxis = rememberBottomAxis(
                 valueFormatter = bottomAxisValueFormatter,
-                label = textComponent{
+                label = textComponent {
                     color = MaterialTheme.colorScheme.onBackground.toArgb()
                     typeface = Typeface.SANS_SERIF
                 }

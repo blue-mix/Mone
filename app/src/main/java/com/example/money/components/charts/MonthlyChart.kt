@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
-import com.dimrnhhh.moneytopia.components.charts.rememberMarker
 import com.example.money.data.models.Expense
 import com.example.money.data.models.groupedByDayOfMonth
 import com.patrykandpatrick.vico.compose.axis.horizontal.rememberBottomAxis
@@ -36,17 +35,18 @@ fun MonthlyChart(
     month: LocalDate
 ) {
     val groupedExpenses = expenses.groupedByDayOfMonth()
-    val numberOfDays = YearMonth.of(month.year, month.month).lengthOfMonth()+1
+    val numberOfDays = YearMonth.of(month.year, month.month).lengthOfMonth() + 1
     fun getMonthlyEntries() = List(numberOfDays) {
-        entryOf(it, groupedExpenses[it]?.total?.toFloat()?: 0f)
+        entryOf(it, groupedExpenses[it]?.total?.toFloat() ?: 0f)
     }
+
     val daysOfWeek: MutableList<String> = mutableListOf()
-    for(i in 0.. numberOfDays) {
+    for (i in 0..numberOfDays) {
         daysOfWeek.add(i.toString())
     }
     val chartEntryModel = entryModelOf(getMonthlyEntries().subList(1, numberOfDays))
-    val bottomAxisValueFormatter = AxisValueFormatter<AxisPosition.Horizontal.Bottom> {
-            x, _ -> daysOfWeek[x.toInt() % daysOfWeek.size]
+    val bottomAxisValueFormatter = AxisValueFormatter<AxisPosition.Horizontal.Bottom> { x, _ ->
+        daysOfWeek[x.toInt() % daysOfWeek.size]
     }
     ProvideChartStyle(
         chartStyle = m3ChartStyle()
@@ -72,14 +72,14 @@ fun MonthlyChart(
             /*chartModelProducer = chartEntryModelProducer,*/
             model = chartEntryModel,
             startAxis = rememberStartAxis(
-                label = textComponent{
+                label = textComponent {
                     color = MaterialTheme.colorScheme.onBackground.toArgb()
                 },
                 itemPlacer = AxisItemPlacer.Vertical.default(maxItemCount = 5)
             ),
             bottomAxis = rememberBottomAxis(
                 valueFormatter = bottomAxisValueFormatter,
-                label = textComponent{
+                label = textComponent {
                     color = MaterialTheme.colorScheme.onBackground.toArgb()
                     typeface = Typeface.SANS_SERIF
                 }

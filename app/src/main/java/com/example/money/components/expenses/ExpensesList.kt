@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.money.data.models.Expense
 import com.example.money.data.models.groupedByDay
-import com.example.money.viewmodels.CurrencyViewModel
 
 
 @Composable
@@ -26,7 +25,7 @@ fun ExpensesList(expenses: List<Expense>, modifier: Modifier = Modifier) {
                         dayExpenses = groupedExpenses[date]!!,
                         modifier = Modifier.padding(top = 24.dp),
 
-                    )
+                        )
                 }
             }
         }

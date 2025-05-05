@@ -17,14 +17,15 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-
 data class AddScreenState(
     val amount: String = "",
     val recurrence: Recurrence = Recurrence.None,
     val date: LocalDate = LocalDate.now(),
     val note: String = "",
     val category: Category? = null,
-    val categories: RealmResults<Category>? = null
+    val categories: RealmResults<Category>? = null,
+    val isSubmitting: Boolean = false,
+    val error: String? = null
 )
 
 class AddViewModel : ViewModel() {
@@ -38,6 +39,7 @@ class AddViewModel : ViewModel() {
             )
         }
     }
+
 
     fun setAmount(amount: String) {
         var parsed = amount.toDoubleOrNull()
@@ -87,33 +89,81 @@ class AddViewModel : ViewModel() {
         }
     }
 
+    private fun isValidSubmission(): Boolean {
+        val amount = _uiState.value.amount.toDoubleOrNull() ?: return false
+        return amount > 0.0 && _uiState.value.category != null
+    }
+
+//    fun submitExpense() {
+//        if (_uiState.value.category != null) {
+//            viewModelScope.launch(Dispatchers.IO) {
+//                val now = LocalDateTime.now()
+//                db.write {
+//                    this.copyToRealm(
+//                        Expense.create(
+//                            _uiState.value.amount.toDouble(),
+//                            _uiState.value.recurrence,
+//                            _uiState.value.date.atTime(now.hour, now.minute, now.second),
+//                            _uiState.value.note,
+//                            this.query<Category>("_id == $0", _uiState.value.category!!._id)
+//                                .find().first(),
+//                        )
+//                    )
+//                }
+//                _uiState.update { currentState ->
+//                    currentState.copy(
+//                        amount = "",
+//                        recurrence = Recurrence.None,
+//                        date = LocalDate.now(),
+//                        note = "",
+//                        category = null,
+//                        categories = null
+//                    )
+//                }
+//            }
+//        }
+//    }
+
     fun submitExpense() {
-        if (_uiState.value.category != null) {
-            viewModelScope.launch(Dispatchers.IO) {
+        val current = _uiState.value
+        val amount = current.amount.toDoubleOrNull()
+
+        if (amount == null || amount <= 0.0 || current.category == null) return
+
+        _uiState.update { it.copy(isSubmitting = true, error = null) }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
                 val now = LocalDateTime.now()
                 db.write {
                     this.copyToRealm(
                         Expense.create(
-                            _uiState.value.amount.toDouble(),
-                            _uiState.value.recurrence,
-                            _uiState.value.date.atTime(now.hour, now.minute, now.second),
-                            _uiState.value.note,
-                            this.query<Category>("_id == $0", _uiState.value.category!!._id)
-                                .find().first(),
+                            amount,
+                            current.recurrence,
+                            current.date.atTime(now.hour, now.minute, now.second),
+                            current.note,
+                            this.query<Category>("_id == $0", current.category._id).find().first()
                         )
                     )
                 }
-                _uiState.update { currentState ->
-                    currentState.copy(
+
+                _uiState.update {
+                    it.copy(
                         amount = "",
                         recurrence = Recurrence.None,
                         date = LocalDate.now(),
                         note = "",
                         category = null,
-                        categories = null
+                        categories = db.query<Category>().find(),
+                        isSubmitting = false,
+                        error = null
                     )
                 }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isSubmitting = false, error = "Failed to save expense.") }
             }
         }
     }
+
+
 }

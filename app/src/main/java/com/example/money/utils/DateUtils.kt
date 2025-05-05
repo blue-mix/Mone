@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 
 fun LocalDate.formatDay(): String {
@@ -46,6 +47,7 @@ fun calculateDateRange(recurrence: Recurrence, page: Int): DateRangeData {
             start = LocalDate.now().minusDays(page.toLong())
             end = start
         }
+
         Recurrence.Weekly -> {
             start =
                 LocalDate.now().minusDays(today.dayOfWeek.value.toLong() - 1)
@@ -53,6 +55,7 @@ fun calculateDateRange(recurrence: Recurrence, page: Int): DateRangeData {
             end = start.plusDays(6)
             daysInRange = 7
         }
+
         Recurrence.Monthly -> {
             start =
                 LocalDate.of(today.year, today.month, 1)
@@ -62,11 +65,13 @@ fun calculateDateRange(recurrence: Recurrence, page: Int): DateRangeData {
             end = start.plusDays(numberOfDays.toLong())
             daysInRange = numberOfDays
         }
+
         Recurrence.Yearly -> {
             start = LocalDate.of(today.year, 1, 1)
             end = LocalDate.of(today.year, 12, 31)
             daysInRange = 365
         }
+
         else -> Unit
     }
 
@@ -76,3 +81,21 @@ fun calculateDateRange(recurrence: Recurrence, page: Int): DateRangeData {
         daysInRange = daysInRange
     )
 }
+
+fun formatDateRange(from: LocalDate, to: LocalDate): String {
+    val formatterStart = DateTimeFormatter.ofPattern("dd MMM")
+    val formatterEnd = DateTimeFormatter.ofPattern("dd MMM yyyy")
+    return "${from.format(formatterStart)} - ${to.format(formatterEnd)}"
+}
+
+fun parseDateFromDdMMMyy(dateStr: String): LocalDate =
+    LocalDate.parse(dateStr, DateTimeFormatter.ofPattern("ddMMMyy", Locale.ENGLISH))
+
+fun parseDateFromDdMMyy(dateStr: String): LocalDate =
+    LocalDate.parse(dateStr, DateTimeFormatter.ofPattern("dd/MM/yy", Locale.ENGLISH))
+
+fun parseDateFromDdMMyyyy(dateStr: String): LocalDate =
+    LocalDate.parse(dateStr, DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ENGLISH))
+
+fun parseDateFromDdMMyyDashed(dateStr: String) =
+    LocalDate.parse(dateStr, DateTimeFormatter.ofPattern("dd-MM-yy", Locale.ENGLISH))

@@ -38,7 +38,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.money.components.custom.TableRow
@@ -52,10 +51,11 @@ import com.example.money.ui.theme.TopAppBarBackground
 import com.example.money.ui.theme.Typography
 import com.example.money.viewmodels.AddViewModel
 import com.marosseleng.compose.material3.datetimepickers.date.ui.dialog.DatePickerDialog
+import org.koin.androidx.compose.getViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-fun Add(navController: NavController, vm: AddViewModel = viewModel()) {
+fun Add(navController: NavController, vm: AddViewModel = getViewModel()) {
     val state by vm.uiState.collectAsState()
     var recurrenceMenuOpened by rememberSaveable { mutableStateOf(false) }
     var categoriesMenuOpened by rememberSaveable { mutableStateOf(false) }
@@ -114,7 +114,8 @@ fun Add(navController: NavController, vm: AddViewModel = viewModel()) {
                         onClick = { recurrenceMenuOpened = true }, shape = Shapes.large
                     ) {
                         Text(state.recurrence?.name ?: Recurrence.None.name)
-                        DropdownMenu(expanded = recurrenceMenuOpened,
+                        DropdownMenu(
+                            expanded = recurrenceMenuOpened,
                             onDismissRequest = { recurrenceMenuOpened = false }) {
                             recurrences.forEach { recurrence ->
                                 DropdownMenuItem(text = { Text(recurrence.name) }, onClick = {
@@ -138,7 +139,8 @@ fun Add(navController: NavController, vm: AddViewModel = viewModel()) {
                         Text(state.date.toString())
                     }
                     if (datePickerShowing) {
-                        DatePickerDialog(onDismissRequest = { datePickerShowing = false },
+                        DatePickerDialog(
+                            onDismissRequest = { datePickerShowing = false },
                             onDateChange = { it ->
                                 vm.setDate(it)
                                 datePickerShowing = false
@@ -178,7 +180,8 @@ fun Add(navController: NavController, vm: AddViewModel = viewModel()) {
                             state.category?.name ?: "Select a category first",
                             color = state.category?.color ?: Color.White
                         )
-                        DropdownMenu(expanded = categoriesMenuOpened,
+                        DropdownMenu(
+                            expanded = categoriesMenuOpened,
                             onDismissRequest = { categoriesMenuOpened = false }) {
                             state.categories?.forEach { category ->
                                 DropdownMenuItem(text = {

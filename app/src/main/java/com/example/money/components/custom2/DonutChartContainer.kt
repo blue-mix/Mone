@@ -23,7 +23,7 @@ fun DonutChartContainer(categories: List<CategorySpending>, totalAmount: Double)
     ) {
         SmoothDonutChart(
             entries = categories.toDonutChartEntries(),
-            totalAmountLabel = "₹${totalAmount}",
+            totalAmountLabel = "₹${ String.format("%.2f", totalAmount)}",
             modifier = Modifier.fillMaxSize()
         )
     }

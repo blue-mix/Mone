@@ -1,6 +1,8 @@
 package com.example.money.pages
 
-import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,52 +31,43 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.money.components.custom.PickerTrigger
 import com.example.money.components.expenses.ExpensesList
 import com.example.money.components.navigation.Routes
 import com.example.money.data.models.Recurrence
 import com.example.money.data.models.TransactionFilterOption
+import com.example.money.pages.spending.NoArchivedGoals
 import com.example.money.ui.theme.LabelSecondary
 import com.example.money.ui.theme.TopAppBarBackground
 import com.example.money.ui.theme.Typography
 import com.example.money.viewmodels.ExpensesViewModel
+import kotlinx.coroutines.delay
+import org.koin.androidx.compose.getViewModel
 import java.text.DecimalFormat
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Expenses(
     navController: NavController,
-    vm: ExpensesViewModel = viewModel()
+    vm: ExpensesViewModel = getViewModel()
 ) {
     val state by vm.uiState.collectAsState()
     val recurrences =
         listOf(Recurrence.Daily, Recurrence.Weekly, Recurrence.Monthly, Recurrence.Yearly)
-
     var recurrenceMenuOpened by remember { mutableStateOf(false) }
 
-
-    val isRefreshing = remember { mutableStateOf(false) }
-
-    val pullRefreshState = rememberPullToRefreshState(
-
-    )
-    val coroutineScope = rememberCoroutineScope()
-    Log.d("SmsParser", "${state.filteredExpenses.size}")
     Scaffold(
         topBar = {
             MediumTopAppBar(
@@ -94,15 +87,10 @@ fun Expenses(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding(),
-                    start = 16.dp,
-                    end = 16.dp
-                )
-
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(innerPadding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Recurrence Picker
@@ -110,14 +98,10 @@ fun Expenses(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    "Total for:",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Text("Total for:", style = MaterialTheme.typography.bodyLarge)
                 PickerTrigger(
                     state.recurrence.target,
-                    onClick = { recurrenceMenuOpened = !recurrenceMenuOpened })
+                    { recurrenceMenuOpened = !recurrenceMenuOpened })
 
                 DropdownMenu(
                     expanded = recurrenceMenuOpened,
@@ -136,7 +120,7 @@ fun Expenses(
                 }
             }
 
-            // Total Amount Card
+            // Total Amount Surface
             Surface(
                 tonalElevation = 2.dp,
                 shape = MaterialTheme.shapes.medium,
@@ -144,8 +128,8 @@ fun Expenses(
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Total:", style = Typography.bodyLarge)
                     Row {
@@ -153,9 +137,11 @@ fun Expenses(
                         Text(
                             text = DecimalFormat("##,##,###.##").format(state.sumTotal),
                             style = Typography.titleMedium,
-                            color = if (state.sumTotal < 0) Color(0xFFD32F2F) else Color(
-                                0xFF2E7D32
-                            )
+                            color = when {
+                                state.sumTotal > 0 -> Color(0xFF2E7D32) // Green
+                                state.sumTotal < 0 -> Color(0xFFD32F2F) // Red
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
                     }
                 }
@@ -165,22 +151,152 @@ fun Expenses(
             TransactionFilterSegmentedButton(
                 selectedOption = state.transactionFilter,
                 onOptionSelected = { vm.setTransactionFilter(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth()
             )
 
-            // Expenses List
-            ExpensesList(
-                expenses = state.filteredExpenses,
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            )
+            // Expenses List or Fallback
+            if (state.filteredExpenses.isEmpty()) {
+                var showNodataAnimation by remember { mutableStateOf(false) }
+                LaunchedEffect(key1 = true, block = {
+                    delay(200)
+                    showNodataAnimation = true
+                })
+                AnimatedVisibility(
+                    visible = showNodataAnimation,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    NoArchivedGoals()
+                }
+            } else {
+                ExpensesList(
+                    expenses = state.filteredExpenses,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
-
     }
 }
+
+//@OptIn(ExperimentalMaterial3Api::class)
+//@Composable
+//fun Expenses(
+//    navController: NavController,
+//    vm: ExpensesViewModel = getViewModel()
+//) {
+//    val state by vm.uiState.collectAsState()
+//    val recurrences =
+//        listOf(Recurrence.Daily, Recurrence.Weekly, Recurrence.Monthly, Recurrence.Yearly)
+//
+//    var recurrenceMenuOpened by remember { mutableStateOf(false) }
+//
+//    Log.d("SmsParser", "${state.filteredExpenses.size}")
+//    Scaffold(
+//        topBar = {
+//            MediumTopAppBar(
+//                title = { Text("Expenses", style = MaterialTheme.typography.titleLarge) },
+//                colors = TopAppBarDefaults.mediumTopAppBarColors(containerColor = TopAppBarBackground)
+//            )
+//        },
+//        floatingActionButton = {
+//            ExtendedFloatingActionButton(
+//                text = { Text("Add Expense") },
+//                icon = { Icon(Icons.Filled.Add, contentDescription = "Add") },
+//                onClick = { navController.navigate(Routes.Add.route) },
+//                containerColor = MaterialTheme.colorScheme.primary,
+//                contentColor = MaterialTheme.colorScheme.onPrimary
+//            )
+//        }
+//    ) { innerPadding ->
+//        Column(
+//            modifier = Modifier
+//                .padding(
+//                    top = innerPadding.calculateTopPadding(),
+//                    bottom = innerPadding.calculateBottomPadding(),
+//                    start = 16.dp,
+//                    end = 16.dp
+//                )
+//
+//                .fillMaxSize(),
+//            horizontalAlignment = Alignment.CenterHorizontally,
+//            verticalArrangement = Arrangement.spacedBy(16.dp)
+//        ) {
+//            // Recurrence Picker
+//            Row(
+//                verticalAlignment = Alignment.CenterVertically,
+//                horizontalArrangement = Arrangement.spacedBy(12.dp)
+//            ) {
+//                Text(
+//                    "Total for:",
+//                    style = MaterialTheme.typography.bodyLarge,
+//                    color = MaterialTheme.colorScheme.onSurface
+//                )
+//                PickerTrigger(
+//                    state.recurrence.target,
+//                    onClick = { recurrenceMenuOpened = !recurrenceMenuOpened })
+//
+//                DropdownMenu(
+//                    expanded = recurrenceMenuOpened,
+//                    onDismissRequest = { recurrenceMenuOpened = false }
+//                ) {
+//                    recurrences.forEach { recurrence ->
+//                        DropdownMenuItem(
+//                            text = { Text(recurrence.target) },
+//                            leadingIcon = { Icon(Icons.Default.CalendarToday, null) },
+//                            onClick = {
+//                                vm.setRecurrence(recurrence)
+//                                recurrenceMenuOpened = false
+//                            }
+//                        )
+//                    }
+//                }
+//            }
+//
+//            // Total Amount Card
+//            Surface(
+//                tonalElevation = 2.dp,
+//                shape = MaterialTheme.shapes.medium,
+//                modifier = Modifier.fillMaxWidth()
+//            ) {
+//                Row(
+//                    modifier = Modifier.padding(16.dp),
+//                    verticalAlignment = Alignment.CenterVertically,
+//                    horizontalArrangement = Arrangement.SpaceBetween
+//                ) {
+//                    Text("Total:", style = Typography.bodyLarge)
+//                    Row {
+//                        Text("₹", style = Typography.titleMedium, color = LabelSecondary)
+//                        Text(
+//                            text = DecimalFormat("##,##,###.##").format(state.sumTotal),
+//                            style = Typography.titleMedium,
+//                            color = if (state.sumTotal < 0) Color(0xFFD32F2F) else Color(
+//                                0xFF2E7D32
+//                            )
+//                        )
+//                    }
+//                }
+//            }
+//
+//            // Filter Buttons
+//            TransactionFilterSegmentedButton(
+//                selectedOption = state.transactionFilter,
+//                onOptionSelected = { vm.setTransactionFilter(it) },
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(vertical = 8.dp)
+//            )
+//
+//            // Expenses List
+//            ExpensesList(
+//                expenses = state.filteredExpenses,
+//                modifier = Modifier
+//                    .weight(1f)
+//                    .verticalScroll(rememberScrollState())
+//            )
+//        }
+//
+//    }
+//}
 
 @Composable
 fun TransactionFilterSegmentedButton(

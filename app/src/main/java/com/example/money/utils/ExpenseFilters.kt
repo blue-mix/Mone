@@ -27,13 +27,16 @@ fun filterByRecurrence(
             val startOfWeek = today.minusDays(today.dayOfWeek.value.toLong() - 1)
             expenses.filter { it.date.toLocalDate() >= startOfWeek }
         }
+
         Recurrence.Monthly -> expenses.filter {
             val date = it.date.toLocalDate()
             date.month == today.month && date.year == today.year
         }
+
         Recurrence.Yearly -> expenses.filter {
             it.date.toLocalDate().year == today.year
         }
+
         else -> expenses
     }
 }
@@ -50,9 +53,6 @@ fun applyAllFilters(
 }
 
 
-fun sumByRecurrenceOnly(expenses: List<Expense>, recurrence: Recurrence): Double {
-    return filterByRecurrence(expenses, recurrence).sumOf { it.amount }
-}
 
 
 

@@ -1,7 +1,6 @@
 package com.example.money.receiver
 
 
-
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -16,7 +15,8 @@ class SmsReceiver : BroadcastReceiver() {
             for (smsMessage in Telephony.Sms.Intents.getMessagesFromIntent(intent)) {
                 val sender = smsMessage.displayOriginatingAddress  // Get sender phone number
                 val messageBody = smsMessage.messageBody  // Get SMS content
-                Toast.makeText(context, "New SMS from $sender: $messageBody", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "New SMS from $sender: $messageBody", Toast.LENGTH_SHORT)
+                    .show()
 
                 Log.d("SmsReceiver", "SMS received from: $sender")
                 Log.d("SmsReceiver", "Message: $messageBody")

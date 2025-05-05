@@ -17,14 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.NorthEast
 import androidx.compose.material.icons.filled.SouthEast
-import androidx.compose.material.icons.filled.TrendingDown
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DatePicker
@@ -98,6 +93,7 @@ fun NoArchivedGoals() {
         Spacer(modifier = Modifier.weight(2f))
     }
 }
+
 fun List<CategorySpending>.toDonutChartEntries(): List<DonutChartEntry> {
     return map {
         DonutChartEntry(
@@ -116,17 +112,13 @@ fun CategoryRow(item: CategorySpending, modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Animate icon bounce scale
         val iconScale = remember { Animatable(0.8f) }
         LaunchedEffect(Unit) {
             iconScale.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(
-                    durationMillis = 500,
-                    easing = {
-                        OvershootInterpolator(2f).getInterpolation(it)
-                    }
-                )
+                animationSpec = tween(durationMillis = 500, easing = {
+                    OvershootInterpolator(2f).getInterpolation(it)
+                })
             )
         }
 
@@ -135,8 +127,7 @@ fun CategoryRow(item: CategorySpending, modifier: Modifier = Modifier) {
                 .size(36.dp * iconScale.value)
                 .background(item.color, CircleShape),
             contentAlignment = Alignment.Center
-        ) {
-        }
+        ) {}
 
         Spacer(modifier = Modifier.width(12.dp))
 
@@ -149,7 +140,6 @@ fun CategoryRow(item: CategorySpending, modifier: Modifier = Modifier) {
             )
         }
 
-        // Animate amount text scale
         val amountScale = remember { Animatable(0.9f) }
         LaunchedEffect(Unit) {
             amountScale.animateTo(
@@ -158,22 +148,91 @@ fun CategoryRow(item: CategorySpending, modifier: Modifier = Modifier) {
             )
         }
 
+        val isDebit = item.amount < 0
+        val displayAmount = "₹${"%,.2f".format(item.amount.absoluteValue)}"
+        val color = if (isDebit) Color(0xFFD32F2F) else Color(0xFF2E7D32)
+        val prefix = if (isDebit) "-" else "+"
 
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.scale(amountScale.value)
+        ) {
+            Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = if (item.amount < 0)
-                    "-₹${"%,.2f".format(item.amount.absoluteValue)}"
-                else
-                    "+₹${"%,.2f".format(item.amount)}",
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (item.amount < 0)
-                    Color(0xFFD32F2F) // Red for Debit
-                else
-                    Color(0xFF2E7D32), // Green for Credit
-                modifier = Modifier.scale(amountScale.value)
+                text = "$prefix$displayAmount",
+                color = color,
+                style = MaterialTheme.typography.bodyLarge
             )
-
+        }
     }
 }
+
+//@Composable
+//fun CategoryRow(item: CategorySpending, modifier: Modifier = Modifier) {
+//    Row(
+//        modifier = modifier
+//            .fillMaxWidth()
+//            .padding(horizontal = 12.dp),
+//        verticalAlignment = Alignment.CenterVertically
+//    ) {
+//        // Animate icon bounce scale
+//        val iconScale = remember { Animatable(0.8f) }
+//        LaunchedEffect(Unit) {
+//            iconScale.animateTo(
+//                targetValue = 1f,
+//                animationSpec = tween(
+//                    durationMillis = 500,
+//                    easing = {
+//                        OvershootInterpolator(2f).getInterpolation(it)
+//                    }
+//                )
+//            )
+//        }
+//
+//        Box(
+//            modifier = Modifier
+//                .size(36.dp * iconScale.value)
+//                .background(item.color, CircleShape),
+//            contentAlignment = Alignment.Center
+//        ) {
+//        }
+//
+//        Spacer(modifier = Modifier.width(12.dp))
+//
+//        Column(modifier = Modifier.weight(1f)) {
+//            Text(text = item.name, style = MaterialTheme.typography.bodyLarge)
+//            Text(
+//                text = "${item.transactions} Transactions",
+//                style = MaterialTheme.typography.bodySmall,
+//                color = MaterialTheme.colorScheme.onSurfaceVariant
+//            )
+//        }
+//
+//        // Animate amount text scale
+//        val amountScale = remember { Animatable(0.9f) }
+//        LaunchedEffect(Unit) {
+//            amountScale.animateTo(
+//                targetValue = 1f,
+//                animationSpec = tween(durationMillis = 600)
+//            )
+//        }
+//
+//
+//        Text(
+//            text = if (item.amount < 0)
+//                "-₹${"%,.2f".format(item.amount.absoluteValue)}"
+//            else
+//                "+₹${"%,.2f".format(item.amount)}",
+//            style = MaterialTheme.typography.bodyLarge,
+//            color = if (item.amount < 0)
+//                Color(0xFFD32F2F) // Red for Debit
+//            else
+//                Color(0xFF2E7D32), // Green for Credit
+//            modifier = Modifier.scale(amountScale.value)
+//        )
+//
+//    }
+//}
 
 
 @Composable
@@ -187,7 +246,7 @@ fun FilterChipsRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp , vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         AssistChip(
             onClick = onDateClick,
@@ -225,10 +284,12 @@ fun FilterChipsRow(
                     Text(label)
                 }
             },
-            leadingIcon = { when(selectedType){
-                TransactionFilterType.DEBIT -> Icon(Icons.Default.NorthEast, null)
-                TransactionFilterType.CREDIT -> Icon(Icons.Default.SouthEast, null)
-            } },
+            leadingIcon = {
+                when (selectedType) {
+                    TransactionFilterType.DEBIT -> Icon(Icons.Default.NorthEast, null)
+                    TransactionFilterType.CREDIT -> Icon(Icons.Default.SouthEast, null)
+                }
+            },
             colors = AssistChipDefaults.assistChipColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer
             )

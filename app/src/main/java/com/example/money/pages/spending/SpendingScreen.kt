@@ -47,37 +47,33 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.money.components.custom2.DonutChartContainer
 import com.example.money.ui.theme.TopAppBarBackground
+import com.example.money.utils.formatDateRange
 import com.example.money.viewmodels.SpendingViewModel
 import kotlinx.coroutines.delay
-import java.time.format.DateTimeFormatter
+import org.koin.androidx.compose.getViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SpendingBreakdownScreen(navController: NavController, viewModel: SpendingViewModel) {
+fun SpendingBreakdownScreen(
+    navController: NavController,
+    viewModel: SpendingViewModel = getViewModel()
+) {
     val uiState by viewModel.uiState.collectAsState()
 
     // Declare states for start and end date pickers
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
-    var startDate by remember { mutableStateOf(viewModel.uiState.value.fromDate) }
-    var endDate by remember { mutableStateOf(viewModel.uiState.value.toDate) }
 
     var isExpanded by remember { mutableStateOf(false) } // Track expansion state
 
-    val dateRangeText = remember(startDate, endDate) {
-        if (startDate != null && endDate != null) {
-            val formatterStart = DateTimeFormatter.ofPattern("dd MMM")
-            val formatterEnd = DateTimeFormatter.ofPattern("dd MMM yyyy")
-            "${startDate.format(formatterStart)} - ${endDate.format(formatterEnd)}"
-        } else {
-            "Select Date Range"
-        }
+    val dateRangeText = remember(uiState.fromDate, uiState.toDate) {
+        formatDateRange(uiState.fromDate, uiState.toDate)
     }
 
     if (showStartPicker) {
         DatePickerDialog(
             onDateSelected = { selected ->
-                startDate = selected
+                viewModel.setDateRange(selected, uiState.toDate)
                 showStartPicker = false
                 showEndPicker = true
             },
@@ -89,12 +85,10 @@ fun SpendingBreakdownScreen(navController: NavController, viewModel: SpendingVie
     if (showEndPicker) {
         DatePickerDialog(
             onDateSelected = { selected ->
-                endDate = selected
-                startDate.let { from ->
-                    viewModel.setDateRange(from, endDate) // Trigger the view model to filter data
-                }
+                viewModel.setDateRange(uiState.fromDate, selected)
                 showEndPicker = false
             },
+
             onDismiss = { showEndPicker = false }
         )
     }
